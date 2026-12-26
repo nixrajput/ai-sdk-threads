@@ -127,10 +127,10 @@ ai-sdk-threads is those two tables and a small typed store over them. Message `p
 
 ### Prerequisites
 
-- Node.js `>=20`
-- `ai` `>=6.0.214 <7 || >=7.0.4 <8` - CI runs the whole suite against both **7.0.x** and the **6.x** floor
+- Node.js `>=20`, or `>=22` with `ai` 7, which needs it
+- `ai` `>=6.0.214 <7 || >=7.0.4 <8` - CI runs the whole suite against **7.1.x** and the newest **6.x**
 - Postgres with a drizzle instance pointed at it, or SQLite via [`./sqlite`][docs-sqlite]
-- `drizzle-orm` `^0.45.2` for the `./drizzle` and `./sqlite` adapters, and `resumable-stream` `^2.2` for `./resume` - both optional peers, so you install only what you use
+- `drizzle-orm` `^0.45.2` for the `./drizzle` and `./sqlite` adapters, and `resumable-stream` `^2.2.10` for `./resume` - both optional peers, so you install only what you use
 - ESM only, with no CJS build
 
 ### Install

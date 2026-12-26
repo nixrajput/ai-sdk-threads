@@ -1,0 +1,22 @@
+# <type>: <summary>
+#
+# - <what changed and why, one bullet for each concern>
+#
+# Types: feat, fix, docs, refactor, test, chore, ci, build, perf
+#
+# Rules:
+# - Subject: 50 characters or fewer, imperative mood, no trailing period.
+# - Leave one empty line between the subject and the body.
+# - Body: wrap at 72 characters. Start each bullet with "- ".
+# - No Co-Authored-By or "Generated with" lines.
+# - The PR title becomes the squash commit message, so it follows the
+#   same rules.
+#
+# Examples:
+# feat: add a title search to listThreads
+# fix: keep the active leaf after a failed write
+#
+# feat: add a store for MySQL
+#
+# - Run the parity suite against it, so the adapters cannot drift.
+# - Pin the number of queries for each operation.

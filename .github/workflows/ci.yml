@@ -11,17 +11,18 @@ permissions:
 
 concurrency:
   group: ci-${{ github.ref }}
-  cancel-in-progress: true
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
   build:
     name: build
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version-file: .nvmrc
       - name: Install
@@ -44,11 +45,12 @@ jobs:
   build-node-floor:
     name: build (node 20 floor)
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: 20
       - name: Install
@@ -68,21 +70,34 @@ jobs:
   build-ai-6:
     name: build (ai@6)
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version-file: .nvmrc
       - name: Install
         run: |
           if [ -f package-lock.json ]; then npm ci; else npm install; fi
-      - name: Downgrade the AI SDK to the peer floor
-        run: npm install --no-save ai@6
+      - name: Install the newest ai 6 and the lowest resumable-stream
+        run: |
+          range=$(jq -r '.peerDependencies["resumable-stream"]' package.json)
+          if ! [[ $range =~ ^\^[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
+            echo "::error::The resumable-stream peer range must be ^x.y.z, but it is '$range'."
+            exit 1
+          fi
+          floor=${range#^}
+          npm install --no-save ai@6 "resumable-stream@$floor"
+          installed=$(jq -r .version node_modules/resumable-stream/package.json)
+          if [ "$installed" != "$floor" ]; then
+            echo "::error::Expected resumable-stream $floor, but npm installed $installed."
+            exit 1
+          fi
       - name: Lint, typecheck, test
         run: |
-          node -e "console.log('ai', require('ai/package.json').version)"
+          node -e "for (const p of ['ai', 'resumable-stream']) console.log(p, require('./node_modules/' + p + '/package.json').version)"
           npm run lint
           npm run ts:check
           npm run build
@@ -93,12 +108,13 @@ jobs:
   report:
     name: report (advisory)
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     continue-on-error: true
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version-file: .nvmrc
       - name: Install
