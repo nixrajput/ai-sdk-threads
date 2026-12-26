@@ -5,6 +5,7 @@ All notable changes to ai-sdk-threads are listed here, newest first. Versions fo
 ## 0.1.8
 
 - **Fixed:** `ai-sdk-threads/resume` could not load with `resumable-stream` 2.2.0 to 2.2.9. The package now asks for 2.2.10 or newer.
+- **Docs:** the README names the `ai` versions that CI tests: 7.1.x and the newest 6.x.
 - **Chore:** newer development tools. The API, the types and the tables do not change.
 
 ## 0.1.7
