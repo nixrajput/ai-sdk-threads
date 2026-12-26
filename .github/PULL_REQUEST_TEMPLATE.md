@@ -29,6 +29,8 @@ Closes #<!-- issue number -->
 - [ ] `npm test` - all tests pass
 - [ ] `npm run build` - succeeds (tsdown + publint + attw)
 - [ ] `package.json` version bumped (required to merge)
+- [ ] `CHANGELOG.md` has an entry for the new version
 - [ ] Schema change? migration impact called out in the PR body
 - [ ] Docs updated where applicable (README, inline comments)
+- [ ] `SECURITY.md` supported-versions table still correct
 - [ ] No unrelated changes included in this PR

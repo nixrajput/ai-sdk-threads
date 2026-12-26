@@ -1,6 +1,6 @@
 # AI Agent Guidelines
 
-Last updated: 2026-11-24
+Last updated: 2026-12-27
 
 ---
 
@@ -82,7 +82,7 @@ Both adapters share `src/store-core.ts`, and each writes its own queries. `test/
 
 The SQLite adapter needs an **async** driver (libsql). Writes use interactive transactions with an async callback. The better-sqlite3 driver rejects that callback, Bun's driver does not await it, and D1 has no interactive transactions. On those drivers, atomicity would be lost silently rather than reported.
 
-CI runs the suite against the **ai 6 floor** as well as 7, because `peerDependencies` claim `>=6.0.214 <7 || >=7.0.4 <8`. That job is not ceremony. It caught the handler passing only ai 7's `onEnd`, so no reply was ever persisted on ai 6. The handler now passes both `onEnd` and `onFinish`, guarded so only one fires. The test model rig in `test/model.ts` detects which provider spec the installed major ships. Keep it that way, or the v6 job stops exercising the streaming code.
+CI runs the suite against the **ai 6 floor** as well as 7, because `peerDependencies` claim `>=6.0.214 <7 || >=7.0.4 <8`. That job is not ceremony. It caught the handler passing only ai 7's `onEnd`, so no reply was ever persisted on ai 6. The handler now passes both `onEnd` and `onFinish`, guarded so only one fires. The test model rig in `test/model.ts` detects which provider spec the installed major ships. Keep it that way, or the v6 job stops exercising the streaming code. The same job installs the lowest `resumable-stream` of the peer range, because `./resume` could not load with 2.2.0 to 2.2.9.
 
 Stored `UIMessage.parts` are identical across ai 5, 6 and 7. That is measured: `test/fixtures/parts-v{5,6}` hold real captured payloads and `test/compat.test.ts` asserts the current SDK still reads them. `migrateParts` is therefore a pass-through today, and those fixtures are the tripwire that tells you when it stops being one.
 
@@ -90,7 +90,8 @@ Stored `UIMessage.parts` are identical across ai 5, 6 and 7. That is measured: `
 
 - Conventional Commits, imperative subject `<=` 50 chars, no trailing period, no `Co-Authored-By` or `Generated with` trailers.
 - Never use em-dashes anywhere - in code, comments, commits, docs, or PR text. Use a hyphen.
-- Every PR that changes anything users receive bumps `package.json` version. The CI gate `version bumped` enforces it. The gate waives itself when a PR touches only `.github`, `.claude`, `.githooks`, `scripts`, `bench`, `.nvmrc`, or the governance docs. `README.md` is excluded from that waiver, because it ships in the tarball.
+- Every PR that changes anything users receive bumps `package.json` version. The CI gate `version bumped` enforces it. The gate waives itself when a PR touches only `.github`, `.claude`, `.githooks`, `scripts`, `bench`, `.nvmrc`, `.gitmessage`, or the governance docs. `README.md` is excluded from that waiver, because it ships in the tarball. The gate skips Dependabot PRs. The release workflow publishes nothing while the version stays the same.
+- Every version has an entry in `CHANGELOG.md`: one short line for each change that a user can see.
 - The PR title becomes the squash commit message.
 - `main` is protected: PR required, squash-only merges.
 - The README documents **shipped features only** - no roadmap, no plans. Planning artifacts live outside this repo and are never committed.
